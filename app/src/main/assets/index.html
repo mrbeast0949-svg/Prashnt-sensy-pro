@@ -46,8 +46,30 @@ button:active{opacity:.7}
 
 <select id="device">
 <option>Realme P4 Pro</option>
+<option>Realme P4</option>
+<option>Realme P3 Pro</option>
+<option>Realme P3 Ultra</option>
+<option>Realme 16 Pro+</option>
+<option>Realme Narzo Series</option>
+<option>Redmi Note Series</option>
+<option>Redmi Number Series</option>
+<option>POCO X Series</option>
+<option>POCO F Series</option>
+<option>Samsung Galaxy</option>
+<option>Vivo T Series</option>
+<option>Vivo V Series</option>
+<option>iQOO Neo Series</option>
+<option>OnePlus Nord Series</option>
+<option>OPPO Reno Series</option>
+<option>Motorola Edge Series</option>
+<option>Infinix GT Series</option>
+<option>Tecno POVA Series</option>
 <option>Other Android</option>
 </select>
+
+<input id="customDevice" type="text"
+placeholder="Apna exact phone model likho (optional)"
+style="width:100%;padding:13px;margin:8px 0;border-radius:8px;background:#292929;color:white;border:1px solid #555;font-size:15px;">
 
 <select id="version">
 <option>BGMI Latest Version</option>
@@ -107,7 +129,8 @@ function randomValue(min,max){
 }
 
 function generate(){
- const device=document.getElementById("device").value;
+ const customDevice=document.getElementById("customDevice").value.trim();
+ const device=customDevice || document.getElementById("device").value;
  const version=document.getElementById("version").value;
  const hud=document.getElementById("hud").value;
  const style=document.getElementById("style").value;
