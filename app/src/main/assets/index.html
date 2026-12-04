@@ -4,46 +4,72 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>PK SENSI GENERATOR</title>
 <style>
-body {
-background:#090909;
-color:white;
-font-family:Arial;
-text-align:center;
-padding:20px;
+*{box-sizing:border-box}
+body{
+ background:#090909;color:white;font-family:Arial;
+ text-align:center;padding:15px;margin:0
 }
-h1 {color:#ff2525;}
-.box {
-background:#1b1b1b;
-padding:20px;
-border-radius:15px;
-margin-top:20px;
+h1{color:#ff2525;font-size:27px}
+.subtitle{color:#aaa}
+.box{
+ background:#1b1b1b;padding:17px;border-radius:15px;
+ margin-top:17px;border:1px solid #333
 }
-select,button {
-padding:13px;
-margin:10px;
-width:90%;
-border-radius:8px;
+h3{color:#ff3939}
+select,button{
+ padding:13px;margin:7px 0;width:100%;
+ border-radius:8px;border:0;font-size:15px
 }
-button {
-background:red;
-color:white;
-border:0;
-font-weight:bold;
+select{background:#292929;color:white;border:1px solid #555}
+button{background:#e51d2a;color:white;font-weight:bold}
+button.secondary{background:#333}
+button:active{opacity:.7}
+.result{
+ background:#111;padding:14px;border-radius:10px;
+ margin-top:15px;text-align:left;line-height:2
 }
+.value{color:#ff5555;font-weight:bold}
+.history-item{
+ background:#292929;padding:12px;margin:9px 0;
+ border-radius:9px;text-align:left;font-size:14px
+}
+.small{font-size:12px;color:#aaa}
 </style>
 </head>
 <body>
+
 <h1>PK SENSI GENERATOR</h1>
-<p>BGMI PRO GAMING</p>
+<p class="subtitle">BGMI PRO GAMING</p>
 
 <div class="box">
-<h3>Select Device</h3>
+<h3>DEVICE SETTINGS</h3>
+
 <select id="device">
 <option>Realme P4 Pro</option>
 <option>Other Android</option>
 </select>
 
-<h3>Select Gyroscope</h3>
+<select id="version">
+<option>BGMI Latest Version</option>
+<option>BGMI 4.x</option>
+<option>PUBG Mobile</option>
+</select>
+
+<h3>FINGER HUD</h3>
+<select id="hud">
+<option>2 Finger</option>
+<option>3 Finger</option>
+<option selected>4 Finger</option>
+</select>
+
+<h3>PLAY STYLE</h3>
+<select id="style">
+<option>Rush</option>
+<option selected>Balanced</option>
+<option>Sniper</option>
+</select>
+
+<h3>GYROSCOPE</h3>
 <select id="gyro">
 <option>Always On</option>
 <option>Scope On</option>
@@ -51,23 +77,185 @@ font-weight:bold;
 </select>
 
 <button onclick="generate()">GENERATE SENSI</button>
+
 <div id="result"></div>
+
+<button id="copyBtn" class="secondary" onclick="copySensi()" style="display:none">
+COPY SENSITIVITY
+</button>
+
+<button id="saveBtn" onclick="saveSensi()" style="display:none">
+SAVE SENSITIVITY
+</button>
 </div>
 
-<script>
-function generate() {
-let gyro = document.getElementById("gyro").value;
-let camera = Math.floor(Math.random()*21)+110;
-let ads = Math.floor(Math.random()*21)+90;
-let gyroscope = gyro === "Off" ? 0 : 300;
+<div class="box">
+<h3>SAVED SETTINGS HISTORY</h3>
+<div id="history">
+<p class="small">Abhi koi saved sensitivity nahi hai.</p>
+</div>
+<button class="secondary" onclick="clearHistory()">CLEAR HISTORY</button>
+</div>
 
-document.getElementById("result").innerHTML =
-"<h3>YOUR SENSITIVITY</h3>" +
-"Camera: "+camera+"%<br><br>"+
-"ADS: "+ads+"%<br><br>"+
-"Gyroscope: "+gyroscope+"%<br><br>"+
-"<button onclick='navigator.clipboard.writeText(\"Camera: "+camera+"%, ADS: "+ads+"%, Gyroscope: "+gyroscope+"%\")'>COPY SENSI</button>";
+<p class="small">PK SENSI GENERATOR • Sensitivity suggestions only</p>
+
+<script>
+let currentSensi = null;
+
+function randomValue(min,max){
+ return Math.floor(Math.random()*(max-min+1))+min;
 }
+
+function generate(){
+ const device=document.getElementById("device").value;
+ const version=document.getElementById("version").value;
+ const hud=document.getElementById("hud").value;
+ const style=document.getElementById("style").value;
+ const gyro=document.getElementById("gyro").value;
+
+ let camera,ads,gyroValue,gyroAds;
+
+ if(style==="Rush"){
+  camera=randomValue(125,145);
+  ads=randomValue(100,120);
+ }else if(style==="Sniper"){
+  camera=randomValue(90,110);
+  ads=randomValue(75,95);
+ }else{
+  camera=randomValue(110,130);
+  ads=randomValue(90,110);
+ }
+
+ if(hud==="2 Finger") camera-=5;
+ if(hud==="4 Finger") camera+=3;
+
+ if(gyro==="Off"){
+  gyroValue=0;
+  gyroAds=0;
+ }else if(gyro==="Scope On"){
+  gyroValue=200;
+  gyroAds=250;
+ }else{
+  gyroValue=300;
+  gyroAds=300;
+ }
+
+ currentSensi={
+  device,version,hud,style,gyro,
+  camera,ads,gyroValue,gyroAds,
+  date:new Date().toLocaleString()
+ };
+
+ showResult(currentSensi);
+ document.getElementById("copyBtn").style.display="block";
+ document.getElementById("saveBtn").style.display="block";
+}
+
+function showResult(s){
+ document.getElementById("result").innerHTML=`
+ <div class="result">
+ <h3>YOUR SENSITIVITY</h3>
+ Device: ${s.device}<br>
+ Game: ${s.version}<br>
+ HUD: ${s.hud}<br>
+ Play Style: ${s.style}<br>
+ Gyroscope: ${s.gyro}<hr>
+ Camera: <span class="value">${s.camera}%</span><br>
+ ADS: <span class="value">${s.ads}%</span><br>
+ Gyroscope: <span class="value">${s.gyroValue}%</span><br>
+ Gyroscope ADS: <span class="value">${s.gyroAds}%</span>
+ </div>`;
+}
+
+function getHistory(){
+ try{
+  return JSON.parse(localStorage.getItem("pkSensiHistory")||"[]");
+ }catch(e){return [];}
+}
+
+function saveSensi(){
+ if(!currentSensi)return;
+ let history=getHistory();
+ history.unshift(currentSensi);
+ history=history.slice(0,10);
+ localStorage.setItem("pkSensiHistory",JSON.stringify(history));
+ showHistory();
+ alert("Sensitivity saved!");
+}
+
+function copySensi(){
+ if(!currentSensi)return;
+ const s=currentSensi;
+ const text=
+ `PK SENSI GENERATOR
+Device: ${s.device}
+Game: ${s.version}
+HUD: ${s.hud}
+Play Style: ${s.style}
+Gyroscope: ${s.gyro}
+
+Camera: ${s.camera}%
+ADS: ${s.ads}%
+Gyroscope: ${s.gyroValue}%
+Gyroscope ADS: ${s.gyroAds}%`;
+
+ const area=document.createElement("textarea");
+ area.value=text;
+ document.body.appendChild(area);
+ area.select();
+ try{
+  document.execCommand("copy");
+  alert("Sensitivity copied!");
+ }catch(e){
+  alert("Copy nahi hua. Please dobara try karein.");
+ }
+ area.remove();
+}
+
+function showHistory(){
+ const history=getHistory();
+ const box=document.getElementById("history");
+ box.innerHTML="";
+
+ if(history.length===0){
+  box.innerHTML='<p class="small">Abhi koi saved sensitivity nahi hai.</p>';
+  return;
+ }
+
+ history.forEach((s,index)=>{
+  const item=document.createElement("div");
+  item.className="history-item";
+
+  const info=document.createElement("div");
+  info.textContent=`${s.date} | ${s.style} | ${s.hud}`;
+
+  const values=document.createElement("div");
+  values.textContent=`Camera ${s.camera}% • ADS ${s.ads}% • Gyro ${s.gyroValue}%`;
+
+  const load=document.createElement("button");
+  load.className="secondary";
+  load.textContent="LOAD SETTINGS";
+  load.onclick=()=>{
+   currentSensi=s;
+   showResult(s);
+   document.getElementById("copyBtn").style.display="block";
+   document.getElementById("saveBtn").style.display="block";
+   window.scrollTo(0,0);
+  };
+
+  item.append(info,values,load);
+  box.appendChild(item);
+ });
+}
+
+function clearHistory(){
+ if(confirm("Kya aap saari saved history clear karna chahte hain?")){
+  localStorage.removeItem("pkSensiHistory");
+  showHistory();
+ }
+}
+
+showHistory();
 </script>
 </body>
 </html>
